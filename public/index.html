@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Remote Copilot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.6.1/github-markdown-light.min.css" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <div class="app-shell" data-active-view="chat">
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+
+    <aside class="session-drawer" id="session-drawer">
+      <div class="drawer-head">
+        <div>
+          <p class="eyebrow">Sessions</p>
+          <h2>Workspace chats</h2>
+        </div>
+        <button class="ghost-button" id="close-drawer" type="button">Close</button>
+      </div>
+
+      <button class="primary-button wide-button" id="new-session" type="button">New session</button>
+      <div class="session-list" id="session-list"></div>
+    </aside>
+
+    <main class="workspace-shell">
+      <header class="topbar">
+        <div class="title-cluster">
+          <button class="ghost-button icon-button" id="open-drawer" type="button">≡</button>
+          <div>
+            <p class="eyebrow">Remote Copilot</p>
+            <h1>Copilot in your current folder</h1>
+          </div>
+        </div>
+
+        <div class="workspace-pill">
+          <span class="workspace-dot"></span>
+          <span id="root-path">Loading workspace...</span>
+        </div>
+      </header>
+
+      <div class="desktop-stage">
+        <section class="chat-panel panel-card">
+          <div class="chat-head">
+            <div>
+              <p class="eyebrow">Conversation</p>
+              <h2 id="active-session-title">New session</h2>
+            </div>
+            <div class="head-actions">
+              <button class="ghost-button" id="rename-session" type="button">Rename</button>
+              <button class="ghost-button" id="delete-session" type="button">Delete</button>
+               <button class="ghost-button toggle-button" id="toggle-approval" type="button" title="Toggle per-action approval before Copilot runs tools">Agent: OFF</button>
+            </div>
+          </div>
+
+          <div class="message-list" id="message-list"></div>
+
+          <div class="composer-shell">
+            <div class="attachment-strip" id="attachment-strip"></div>
+
+            <div class="quick-prompts" id="quick-prompts">
+              <button class="chip" data-prompt="Explain the selected file and point out risky parts.">Explain file</button>
+              <button class="chip" data-prompt="Review this change like a strict code reviewer and list findings first.">Review</button>
+              <button class="chip" data-prompt="Refactor the selected file with minimal, safe improvements.">Refactor</button>
+              <button class="chip" data-prompt="Add or suggest tests for the selected file.">Add tests</button>
+            </div>
+
+            <label class="composer-frame" for="prompt-input">
+              <textarea id="prompt-input" rows="4" placeholder="Ask Copilot about this workspace..."></textarea>
+            </label>
+
+            <div class="composer-actions">
+              <div class="select-row">
+                <label>
+                  <span>Model</span>
+                  <input id="model-input" type="text" placeholder="default" />
+                </label>
+                <label>
+                  <span>Effort</span>
+                  <select id="effort-select">
+                    <option value="low">low</option>
+                    <option value="medium" selected>medium</option>
+                    <option value="high">high</option>
+                    <option value="xhigh">xhigh</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="action-row">
+                <p class="status-text" id="status-text">Ready.</p>
+                <button class="ghost-button" id="stop-chat" type="button" disabled>Stop</button>
+                <button class="primary-button" id="send-chat" type="button">Send</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="context-panel panel-card">
+          <div class="context-head">
+            <div>
+              <p class="eyebrow">Workspace</p>
+              <h2>Browse and preview</h2>
+            </div>
+            <div class="view-switcher">
+              <button class="switch-button active" data-view-target="browse" type="button">Browse</button>
+              <button class="switch-button" data-view-target="preview" type="button">Preview</button>
+            </div>
+          </div>
+
+          <section class="view-panel active" data-view-panel="browse">
+            <div class="breadcrumb" id="breadcrumb"></div>
+            <div class="tree" id="tree"></div>
+          </section>
+
+          <section class="view-panel" data-view-panel="preview">
+            <div class="preview-toolbar" id="preview-toolbar">
+              <div>
+                <p class="eyebrow">Preview</p>
+                <h3 id="preview-title">No file selected</h3>
+              </div>
+              <div class="toolbar-actions">
+                <div class="toggle-group" id="markdown-toggle" hidden>
+                  <button class="toggle-button active" data-markdown-mode="preview" type="button">Preview</button>
+                  <button class="toggle-button" data-markdown-mode="source" type="button">Source</button>
+                </div>
+                <button class="ghost-button" id="attach-file" type="button" disabled>Attach to chat</button>
+              </div>
+            </div>
+
+            <div class="preview-surface" id="preview-surface">
+              <div class="empty-state">
+                <strong>Select a file</strong>
+                <p>Open any workspace file to preview it with syntax highlighting or Markdown rendering.</p>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+
+      <nav class="mobile-nav">
+        <button class="mobile-tab active" data-mobile-view="chat" type="button">Chat</button>
+        <button class="mobile-tab" data-mobile-view="browse" type="button">Browse</button>
+        <button class="mobile-tab" data-mobile-view="preview" type="button">Preview</button>
+      </nav>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

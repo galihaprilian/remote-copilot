@@ -1,0 +1,26 @@
+{
+  "name": "remote-copilot",
+  "version": "0.1.0",
+  "description": "Mobile-first web UI for GitHub Copilot CLI with session management and workspace browsing",
+  "main": "server.js",
+  "type": "commonjs",
+  "bin": {
+    "remote-copilot": "./server.js"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "copilot",
+    "mobile",
+    "remote",
+    "chat",
+    "file-browser"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.2.1",
+    "mime-types": "^3.0.2"
+  }
+}
